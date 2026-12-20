@@ -222,8 +222,8 @@ public final class RecipeViewerPlugin extends JavaPlugin {
     }
 
     private void registerRenderers() {
-        this.renderers.registerRenderer(ShapedRecipe.class, new ShapedRecipeRenderer())
-                .registerRenderer(ShapelessRecipe.class, new ShapelessRecipeRenderer())
+        this.renderers.registerRenderer(ShapedRecipe.class, new ShapedRecipeRenderer(this.nexoFeature))
+                .registerRenderer(ShapelessRecipe.class, new ShapelessRecipeRenderer(this.nexoFeature))
                 .registerRenderer(FurnaceRecipe.class, new FurnaceRecipeRenderer())
                 .registerRenderer(BlastingRecipe.class, new BlastingRecipeRenderer())
                 .registerRenderer(SmithingTrimRecipe.class, new SmithingTrimRecipeRenderer())
