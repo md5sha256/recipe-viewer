@@ -2,9 +2,11 @@ package io.github.md5sha256.recipeviewer.renderer;
 
 import com.github.stefvanschie.inventoryframework.gui.type.util.Gui;
 import io.github.md5sha256.recipeviewer.util.RecipeView;
+import org.bukkit.Keyed;
 import org.bukkit.Server;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.Recipe;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,10 +36,11 @@ public class Renderers {
                                    @Nonnull HumanEntity player,
                                    @Nonnull Object recipe,
                                    @Nullable Gui returnGui) {
+        Object currentRecipe = getCurrentRecipe(server, recipe);
         for (RenderMeta meta : renderers) {
-            if (meta.recipeClass().isInstance(recipe)) {
+            if (meta.recipeClass().isInstance(currentRecipe)) {
                 RecipeRenderer erasedRenderer = meta.renderer();
-                InventoryHolder holder = erasedRenderer.renderRecipe(server, recipe);
+                InventoryHolder holder = erasedRenderer.renderRecipe(server, currentRecipe);
                 if (returnGui != null && holder instanceof RecipeView recipeView) {
                     recipeView.setReturnGui(returnGui);
                 }
@@ -48,6 +51,20 @@ public class Renderers {
         return false;
     }
 
+    /**
+     * Categories hold on to the recipes they were loaded with, which go stale when another plugin
+     * reloads its recipes. Falls back to the given recipe if the server no longer has it.
+     */
+    @Nonnull
+    private Object getCurrentRecipe(@Nonnull Server server, @Nonnull Object recipe) {
+        if (recipe instanceof Recipe && recipe instanceof Keyed keyed) {
+            Recipe current = server.getRecipe(keyed.getKey());
+            if (current != null) {
+                return current;
+            }
+        }
+        return recipe;
+    }
 
     private record RenderMeta(@Nonnull Class<?> recipeClass, @Nonnull RecipeRenderer<?> renderer) {
 
